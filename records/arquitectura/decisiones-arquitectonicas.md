@@ -89,10 +89,9 @@ Implementa RF-09 y RF-12.
 - **Decisión:** EventBridge Scheduler ejecuta cada día una Lambda en la zona horaria `America/Bogota`. Esa Lambda calcula los avisos del día (aportes por vencer, cuotas de mañana, cuotas vencidas) y los envía por tres canales: notificación in-app (guardada en MongoDB), SMS con Amazon SNS y notificación push.
 - **Cálculo de fechas:** se programa una ejecución diaria, y no una regla por día de mes, porque la Lambda aplica la regla del último día del mes para días inexistentes.
 - **Idempotencia:** el envío debe registrarse para no repetir un aviso si la función se reintenta.
-- **Push:** Amazon SNS con Firebase Cloud Messaging (FCM) para Android. Requiere un proyecto de Firebase y registrar el token del dispositivo en el backend.
+- **Push:** Amazon SNS con Firebase Cloud Messaging (FCM) para Android. Requiere un proyecto de Firebase. La app envía el token del dispositivo al backend al iniciar sesión, y este lo guarda en `users.device_tokens` junto con el endpoint de SNS; se elimina al cerrar sesión o cuando FCM/SNS lo reporta como inválido. El canal `push` se registra en `notifications.channel`.
 - **A verificar antes de implementar:**
   - SNS SMS parte en modo *sandbox* y exige salir de él; hay que confirmar los requisitos de registro y el costo de enviar SMS a números de Colombia (+57).
-  - Dónde se almacenan los tokens push de los dispositivos; el esquema actual no los contempla.
 
 ## AD-09: Infraestructura como código con AWS CDK
 
@@ -152,7 +151,7 @@ Implementa RF-09 y RF-12.
 ## Decisiones pendientes
 
 1. Detalle de CI/CD del backend y entrega de la app Android a los usuarios (AD-10).
-2. Requisitos y costo del SMS a Colombia con SNS, y almacenamiento de tokens push (AD-08).
+2. Requisitos y costo del SMS a Colombia con SNS (AD-08).
 3. Cobertura de LocalStack para Cognito, Scheduler y SNS según el plan (AD-11).
 4. Si el *user pool* de Cognito se separa en un *stack* persistente antes de producción (AD-11).
 5. Confirmar la organización de Lambdas por módulo (AD-02) y la estrategia de URLs prefirmadas para evidencias (AD-07).

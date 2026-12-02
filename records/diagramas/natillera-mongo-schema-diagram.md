@@ -19,6 +19,7 @@ erDiagram
         string status
         Date created_at
         array bank_accounts
+        array device_tokens "token, platform, sns_endpoint_arn, registered_at, last_seen_at"
     }
 
     NATILLERAS {
@@ -99,7 +100,11 @@ erDiagram
         Date approved_at
         Date disbursed_at
         Date due_at
+        Date paid_at
         string status
+        Date cancelled_at
+        ObjectId cancelled_by FK
+        string cancellation_reason
         ObjectId created_by FK
     }
 
@@ -128,6 +133,7 @@ erDiagram
         Date requested_at
         ObjectId decided_by FK
         Date decided_at
+        Date cancelled_at
         ObjectId executed_transaction_id FK
     }
 
@@ -140,6 +146,8 @@ erDiagram
         long interest_minor
         long amount_due_minor
         long amount_paid_minor
+        long principal_paid_minor
+        long interest_paid_minor
         string status
         Date paid_at
     }
@@ -202,6 +210,7 @@ erDiagram
     %% contribution_due_day usa 16 por defecto; los dos dias de aporte son configurables por natillera.
     %% Si un dia configurado no existe en el mes, se usa el ultimo dia de ese mes.
     %% USERS.role_id referencia un rol global, no uno por natillera.
+    %% USERS.device_tokens guarda los dispositivos Android para push; un token se elimina al cerrar sesion o cuando FCM/SNS lo reporta invalido. NOTIFICATIONS.channel admite in_app, sms y push.
     %% USERS.bank_accounts representa cuentas externas del usuario; NATILLERA_BANK_ACCOUNTS son cuentas propias de la natillera.
     %% Los roles son globales; permissions expresa permisos por modulo y opcion (listar, crear, editar, eliminar).
     %% ROLES.name: administrator, member, borrower. USERS.role_id define el rol global.
@@ -212,8 +221,12 @@ erDiagram
     %% TRANSACTIONS.type=transfer requiere account_id como origen y destination_account_id como destino; ambas cuentas deben pertenecer a la misma natillera.
     %% Solo transactions.status=posted afecta saldos; las anulaciones conservan el historial mediante reversal.
     %% amount_minor es positivo; reference/description y created_by documentan el registro manual. Las transferencias entre natilleras distintas no se permiten.
-    %% WITHDRAWAL_REQUESTS se aprueba o rechaza; solo una transaccion ejecutada y confirmada afecta el saldo.
-    %% LOANS sigue solicitado, aprobado, rechazado y desembolsado; mensual_rate_bps permanece fija durante el plazo.
+    %% WITHDRAWAL_REQUESTS (requested, approved, rejected, cancelled, executed): el miembro puede cancelar mientras no este aprobada; solo una transaccion ejecutada y confirmada afecta el saldo.
+    %% LOANS (requested, approved, rejected, cancelled, disbursed, paid): monthly_rate_bps permanece fija durante el plazo.
+    %% LOANS.status=cancelled cubre la cancelacion de la solicitud antes del desembolso y la cancelacion del administrador en cualquier momento; exige cancelled_at, cancelled_by y cancellation_reason. status=paid exige paid_at.
+    %% Un prestamo paid o cancelled no admite pagos ni avisos; sus cuotas pendientes pasan a cancelled y sus notificaciones pendientes a cancelled.
+    %% Intereses programados = suma de LOAN_INSTALLMENTS.interest_minor; intereses cobrados = suma de interest_paid_minor. Se calculan por prestamo y por natillera, sin almacenarse.
+    %% La mora no se almacena: una cuota esta en mora si due_at paso y amount_paid_minor < amount_due_minor.
     %% COLLATERALS es opcional, con maximo uno por prestamo (loan_id unico); barcode es unico y solo se devuelve con la deuda saldada.
     %% LOAN_INSTALLMENTS representa cuotas francesas mensuales; due_at ajusta dias inexistentes al ultimo dia del mes.
     %% NOTIFICATIONS registra avisos in-app/SMS; los vencidos pueden repetirse hasta registrarse el pago.
@@ -221,5 +234,5 @@ erDiagram
     %% El maximo de 5 evidencias y 50 MiB totales por operacion, y el limite de retiro por saldo disponible, se validan en la aplicacion.
     %% ACCOUNTS.natillera_id debe coincidir con la natillera de su MEMBERSHIP.
     %% Las referencias entre documentos, la pertenencia al mismo tenant, la devolucion de prendas tras pago total y estados condicionados se validan en la aplicacion.
-    %% Indices unicos: USERS(email), USERS(auth_providers.provider y auth_providers.subject), ROLES(name), MEMBERSHIPS(natillera_id, user_id), ACCOUNTS(membership_id y natillera_id/account_number), COLLATERALS(loan_id y barcode), LOAN_INSTALLMENTS(loan_id/installment_number), TRANSACTIONS(natillera_id/idempotency_key).
+    %% Indices unicos: USERS(email), USERS(auth_providers.provider y auth_providers.subject), USERS(device_tokens.token), ROLES(name), MEMBERSHIPS(natillera_id, user_id), ACCOUNTS(membership_id y natillera_id/account_number), COLLATERALS(loan_id y barcode), LOAN_INSTALLMENTS(loan_id/installment_number), TRANSACTIONS(natillera_id/idempotency_key).
 ```

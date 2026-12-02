@@ -58,6 +58,21 @@ db.createCollection("users", {
             },
           },
         },
+        // Dispositivos para notificaciones push (AD-08); el token cambia al reinstalar o cambiar de teléfono.
+        device_tokens: {
+          bsonType: "array",
+          items: {
+            bsonType: "object",
+            required: ["token", "platform", "registered_at"],
+            properties: {
+              token: { bsonType: "string", minLength: 1 },
+              platform: { enum: ["android"] },
+              sns_endpoint_arn: { bsonType: "string" },
+              registered_at: { bsonType: "date" },
+              last_seen_at: { bsonType: "date" },
+            },
+          },
+        },
       },
     },
   },
@@ -188,6 +203,12 @@ db.createCollection("loans", {
     $jsonSchema: {
       bsonType: "object",
       required: ["_id", "natillera_id", "membership_id", "account_id", "principal_minor", "currency", "monthly_rate_bps", "term_months", "requested_at", "status", "created_by"],
+      // Un préstamo pagado exige paid_at; uno cancelado exige quién, cuándo y el motivo (RF-17).
+      anyOf: [
+        { properties: { status: { not: { enum: ["paid", "cancelled"] } } } },
+        { properties: { status: { enum: ["paid"] } }, required: ["paid_at"] },
+        { properties: { status: { enum: ["cancelled"] } }, required: ["cancelled_at", "cancelled_by", "cancellation_reason"] },
+      ],
       properties: {
         _id: { bsonType: "objectId" },
         natillera_id: { bsonType: "objectId" },
@@ -201,7 +222,11 @@ db.createCollection("loans", {
         approved_at: { bsonType: "date" },
         disbursed_at: { bsonType: "date" },
         due_at: { bsonType: "date" },
-        status: { enum: ["requested", "approved", "rejected", "disbursed", "paid"] },
+        paid_at: { bsonType: "date" },
+        status: { enum: ["requested", "approved", "rejected", "cancelled", "disbursed", "paid"] },
+        cancelled_at: { bsonType: "date" },
+        cancelled_by: { bsonType: "objectId" },
+        cancellation_reason: { bsonType: "string", minLength: 1 },
         created_by: { bsonType: "objectId" },
       },
     },
@@ -241,11 +266,12 @@ db.createCollection("withdrawal_requests", {
         membership_id: { bsonType: "objectId" },
         account_id: { bsonType: "objectId" },
         amount_minor: { bsonType: ["int", "long"], minimum: 1 },
-        status: { enum: ["requested", "approved", "rejected", "executed"] },
+        status: { enum: ["requested", "approved", "rejected", "cancelled", "executed"] },
         reason: { bsonType: "string" },
         requested_at: { bsonType: "date" },
         decided_by: { bsonType: "objectId" },
         decided_at: { bsonType: "date" },
+        cancelled_at: { bsonType: "date" },
         executed_transaction_id: { bsonType: "objectId" },
       },
     },
@@ -256,7 +282,7 @@ db.createCollection("loan_installments", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["_id", "loan_id", "installment_number", "due_at", "principal_minor", "interest_minor", "amount_due_minor", "amount_paid_minor", "status"],
+      required: ["_id", "loan_id", "installment_number", "due_at", "principal_minor", "interest_minor", "amount_due_minor", "amount_paid_minor", "principal_paid_minor", "interest_paid_minor", "status"],
       properties: {
         _id: { bsonType: "objectId" },
         loan_id: { bsonType: "objectId" },
@@ -266,7 +292,10 @@ db.createCollection("loan_installments", {
         interest_minor: { bsonType: ["int", "long"], minimum: 0 },
         amount_due_minor: { bsonType: ["int", "long"], minimum: 1 },
         amount_paid_minor: { bsonType: ["int", "long"], minimum: 0 },
-        status: { enum: ["pending", "partially_paid", "paid"] },
+        // Imputación de pagos (RF-12): primero intereses y luego capital; base de los intereses cobrados (RF-16).
+        principal_paid_minor: { bsonType: ["int", "long"], minimum: 0 },
+        interest_paid_minor: { bsonType: ["int", "long"], minimum: 0 },
+        status: { enum: ["pending", "partially_paid", "paid", "cancelled"] },
         paid_at: { bsonType: "date" },
       },
     },
@@ -301,7 +330,7 @@ db.createCollection("notifications", {
         _id: { bsonType: "objectId" },
         user_id: { bsonType: "objectId" },
         type: { enum: ["contribution_reminder", "installment_due", "installment_overdue"] },
-        channel: { enum: ["in_app", "sms"] },
+        channel: { enum: ["in_app", "sms", "push"] },
         status: { enum: ["pending", "sent", "failed", "cancelled"] },
         entity_type: { enum: ["natillera", "loan", "loan_installment"] },
         entity_id: { bsonType: "objectId" },
@@ -316,6 +345,10 @@ db.users.createIndex({ email: 1 }, { unique: true });
 db.users.createIndex(
   { "auth_providers.provider": 1, "auth_providers.subject": 1 },
   { unique: true, partialFilterExpression: { "auth_providers.subject": { $exists: true } } }
+);
+db.users.createIndex(
+  { "device_tokens.token": 1 },
+  { unique: true, partialFilterExpression: { "device_tokens.token": { $exists: true } } }
 );
 db.roles.createIndex({ name: 1 }, { unique: true });
 db.natilleras.createIndex({ name: 1 });

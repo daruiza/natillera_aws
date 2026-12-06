@@ -4,9 +4,21 @@
 
 - Repo en fase **previa a la implementación**: `backend/`, `frontend/`, `database/` e `infraestructure/` existen pero están vacíos. No hay manifiestos, build, tests, lint ni typecheck. No inventes comandos de build/test: aún no hay ninguno.
 - No hay CI de producto; `.github/workflows/copilot-setup-steps.yml` solo instala OpenSpec para el agente de GitHub.
-- `documentation/requerimientos/requerimientos-natillera.md` es la **fuente de verdad del comportamiento** (alcance, RF-01..RF-16, matriz de permisos, criterios de aceptación).
-- `documentation/arquitectura/decisiones-arquitectonicas.md` registra las decisiones técnicas. Ojo: varias están en estado **Propuesta/Pendiente**; no las trates como código ya implementado.
+- `documentation/requerimientos/requerimientos-natillera.md` es la fuente del comportamiento (RF-01..RF-17), con su glosario en `documentation/requerimientos/glosario.md`.
+- `documentation/arquitectura/decisiones-arquitectonicas.md` es la fuente de arquitectura y decisiones técnicas; varias AD siguen en **Propuesta/Pendiente** y no deben tratarse como implementadas.
 - La documentación y los artefactos se escriben en **español**.
+
+## Estado del proyecto (leer primero)
+
+- `records/estado-proyecto.md` es la **fuente de verdad del estado**: qué existe, qué falta y las brechas. Léelo al iniciar trabajo.
+- Se genera con la skill `estado-proyecto` (canónica en `.agents/skills/estado-proyecto/SKILL.md`) o el comando `/estado-proyecto`. No lo edites a mano.
+- Al cerrar un cambio relevante (requisitos, AD, esquema, HU, specs, código), ofrece regenerarlo.
+- Las piezas `estado-proyecto` en `.github/`, `.kiro/` y `.opencode/` son **propias** (no de OpenSpec): son envoltorios que apuntan a la skill canónica.
+
+## Trabajo orquestado (persona + agente)
+
+- Reglas obligatorias en `.agents/steering/orquestacion-trabajo.md` (fuente canónica): comandos numerados `Resp "R-NN"`, lectura solo tras **GO**, Git con rutas explícitas, pruebas y evidencia.
+- Envoltorios que la cargan: `.kiro/steering/orquestacion-trabajo.md`, `.github/instructions/orquestacion-trabajo.instructions.md` y `opencode.json` (`instructions`). Edita solo la fuente canónica.
 
 ## Flujo OpenSpec (vía normal para cambios)
 
@@ -39,5 +51,5 @@
 - Datos: **MongoDB Atlas**; sin VPC/NAT (el acceso a Atlas es por red abierta + TLS + credenciales en Parameter Store).
 - Evidencias: **S3 privado** con URLs prefirmadas; en MongoDB solo clave y metadatos.
 - Infra: **AWS CDK en TypeScript** dentro de `infraestructure/` (sic, con esa ortografía; no crear `infrastructure/`). Los binarios Go se compilan antes del synth con `GOOS=linux GOARCH=arm64` y salida `bootstrap`.
-- App: Android con Angular Native (Expo), en `frontend/`; compilación local, sin EAS.
+- App: Android con **Flutter** (Dart), en `frontend/`; compilación local con `flutter build apk`, sin servicios de compilación en la nube. Dispositivo de pruebas de referencia: Motorola moto g06 (Android 15, API 35, solo `arm64-v8a`).
 - Fase 2: mismo CDK desplegable en **LocalStack** (`cdklocal`), con MongoDB en contenedor.

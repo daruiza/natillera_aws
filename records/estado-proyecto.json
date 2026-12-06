@@ -1,0 +1,94 @@
+{
+  "project": "Natillera",
+  "generatedAt": "2026-12-06",
+  "phase": "Levantamiento de requisitos y arquitectura (previa a la implementación)",
+  "summary": "documentation/ contiene los requisitos, el glosario, las decisiones de arquitectura y el esquema MongoDB. Requisitos (borrador, 10 decisiones abiertas), arquitectura (9 aceptadas, 2 propuestas, 1 parcial; AD-04 pasa a Flutter) y esquema existen. Dispositivo de pruebas verificado (moto g06, Android 15). No hay HU, plan de release, specs OpenSpec, código ni pruebas.",
+  "fronts": [
+    { "name": "Requisitos", "progress": 65, "status": "in_progress", "evidence": "documentation/requerimientos/requerimientos-natillera.md (borrador, RF-01..RF-17, 10 decisiones pendientes) y glosario.md", "next": "Cerrar las decisiones de negocio y aprobar el documento" },
+    { "name": "Arquitectura", "progress": 65, "status": "in_progress", "evidence": "documentation/arquitectura/decisiones-arquitectonicas.md (AD-01..AD-12: 9 Aceptadas, 2 Propuestas, 1 Parcial; AD-04 actualizada a Flutter)", "next": "Resolver AD-02, AD-07 y AD-10; PoC de Flutter" },
+    { "name": "Modelo de datos", "progress": 70, "status": "in_progress", "evidence": "documentation/diagramas/natillera-mongo-schema.js (validadores e índices) y natillera-mongo-schema-diagram.md. El diagrama no refleja principal_paid_minor, interest_paid_minor ni los estados de loan_installments", "next": "Sincronizar el diagrama ER con el esquema" },
+    { "name": "Historias de usuario", "progress": 0, "status": "pending", "evidence": "Sin evidencia: no hay HU ni backlog en disco", "next": "Derivar HU del MVP desde RF-01..RF-17" },
+    { "name": "Plan de release", "progress": 10, "status": "pending", "evidence": "Solo descrito en requisitos (sección Alcance por release)", "next": "Crear plan de release con HU priorizadas" },
+    { "name": "Specs OpenSpec", "progress": 0, "status": "pending", "evidence": "openspec list --json: 0 cambios activos; openspec list --specs --json: 0 specs; openspec/changes/archive/ vacío", "next": "/opsx-propose por cada HU del MVP" },
+    { "name": "Código", "progress": 0, "status": "pending", "evidence": "backend/, frontend/, database/ e infraestructure/ no tienen archivos", "next": "/opsx-apply tras aprobar specs" },
+    { "name": "Pruebas y CI", "progress": 0, "status": "pending", "evidence": "Sin pruebas. Solo .github/workflows/copilot-setup-steps.yml (instala OpenSpec, no es CI de producto)", "next": "Definir estrategia de pruebas y CI con AD-10" }
+  ],
+  "requirements": [
+    { "id": "RF-01", "title": "Natilleras múltiples", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-02", "title": "Usuarios", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Falta definir el primer administrador", "blocked": true },
+    { "id": "RF-03", "title": "Roles y permisos", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Matriz incompleta (faltan aportes, retiros, transferencias, natilleras, cuentas, prendas, evidencias, notificaciones)", "blocked": true },
+    { "id": "RF-04", "title": "Acceso de prestatarios", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-05", "title": "Membresías", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-06", "title": "Cuentas internas", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-07", "title": "Cuentas bancarias de la natillera", "release": "R1 / R2+", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-08", "title": "Cuentas externas de usuarios", "release": "R1 / R2", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-09", "title": "Aportes", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-10", "title": "Retiros", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Decisión abierta: retiros parciales o monto mínimo", "blocked": true },
+    { "id": "RF-11", "title": "Préstamos", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Decisión abierta: quién crea la solicitud (matriz asigna al admin; el miembro cancela)", "blocked": true },
+    { "id": "RF-12", "title": "Cuotas y pagos", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Decisión abierta: abono extra recalcula o no el plan", "blocked": true },
+    { "id": "RF-13", "title": "Listados", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Contradicción con objetivo (menciona reportes)", "blocked": true },
+    { "id": "RF-14", "title": "Transferencias internas", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido en requisitos", "blocked": false },
+    { "id": "RF-15", "title": "OAuth 2.0 / Google", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Definido con AD-05; depende de primer administrador", "blocked": true },
+    { "id": "RF-16", "title": "Intereses por préstamo", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Decisión abierta: reparto en app o fuera", "blocked": true },
+    { "id": "RF-17", "title": "Cierre de préstamos", "release": "R1", "hu": "Pendiente", "spec": "Pendiente", "code": "Pendiente", "tests": "Pendiente", "status": "Decisiones abiertas: devolución de prenda y reapertura", "blocked": true }
+  ],
+  "releases": [
+    { "name": "Release 1 (MVP manual)", "scope": "Registro manual de aportes, retiros, préstamos, pagos y transferencias; evidencias en S3; recordatorios; prendas; login con Google.", "status": "pending" },
+    { "name": "Releases posteriores", "scope": "Bancolombia, luego Nequi, luego Bre-B y DaviPlata.", "status": "pending" }
+  ],
+  "releasePending": "Crear el plan de release en documentation/: prioridades, HU, dependencias, orden y criterios de salida.",
+  "decisions": [
+    { "id": "AD-01", "title": "AWS serverless us-east-1, un ambiente", "status": "Aceptada", "action": "" },
+    { "id": "AD-02", "title": "Lambdas en Go, una por módulo", "status": "Propuesta", "action": "Confirmar organización por módulo" },
+    { "id": "AD-03", "title": "API Gateway HTTP API", "status": "Aceptada", "action": "" },
+    { "id": "AD-04", "title": "Android con Flutter", "status": "Aceptada", "action": "PoC de login, push y subida de archivos" },
+    { "id": "AD-05", "title": "Cognito + Google", "status": "Aceptada", "action": "Resolver creación del primer administrador" },
+    { "id": "AD-06", "title": "MongoDB Atlas", "status": "Aceptada", "action": "Definir respaldos" },
+    { "id": "AD-07", "title": "Evidencias en S3 con URLs prefirmadas", "status": "Propuesta", "action": "Confirmar estrategia" },
+    { "id": "AD-08", "title": "EventBridge + SNS + push", "status": "Aceptada", "action": "Verificar costo y requisitos de SMS a Colombia" },
+    { "id": "AD-09", "title": "AWS CDK en TypeScript", "status": "Aceptada", "action": "" },
+    { "id": "AD-10", "title": "CI/CD backend; app compilada localmente", "status": "Parcial", "action": "Detallar CI/CD y entrega del APK" },
+    { "id": "AD-11", "title": "AWS real y luego LocalStack", "status": "Aceptada", "action": "Confirmar cobertura de Cognito, Scheduler y SNS" },
+    { "id": "AD-12", "title": "Restricciones de costo", "status": "Aceptada", "action": "Estimar costo de SMS" }
+  ],
+  "openQuestions": [
+    "¿Se devuelve la prenda si el administrador cancela un préstamo sin pago total?",
+    "¿Puede el administrador reabrir un préstamo cancelado?",
+    "¿Quién crea las solicitudes de préstamo?",
+    "¿Retiros parciales o monto mínimo de retiro?",
+    "¿Un abono extra a capital recalcula el plan de cuotas e intereses futuros?",
+    "¿La app calcula o solo registra el reparto proporcional de intereses?",
+    "¿Se pueden anular operaciones confirmadas (aportes, pagos, retiros) además de préstamos no desembolsados?",
+    "Completar la matriz de permisos",
+    "¿Cómo se crea el primer administrador?",
+    "Contradicción entre el objetivo (reportes) y RF-13 (sin reportes analíticos)"
+  ],
+  "gaps": [
+    { "id": 1, "title": "Requisitos en borrador con 10 decisiones abiertas", "severity": "alta", "where": "documentation/requerimientos/requerimientos-natillera.md", "action": "Cerrar decisiones con el negocio y aprobar el documento" },
+    { "id": 2, "title": "No existen historias de usuario ni backlog", "severity": "alta", "where": "documentation/", "action": "Derivar HU por RF" },
+    { "id": 3, "title": "No existe plan formal de release o MVP priorizado", "severity": "alta", "where": "documentation/", "action": "Crear plan con HU priorizadas" },
+    { "id": 4, "title": "Creación del primer administrador indefinida", "severity": "alta", "where": "RF-02, RF-15 y AD-05", "action": "Decidir mecanismo (seed, script o CDK) y registrarlo en AD-05" },
+    { "id": 5, "title": "Vocabulario de estados en AGENTS.md incompleto frente al esquema", "severity": "media", "where": "AGENTS.md: loans y withdrawal_requests omiten 'cancelled'; esquema natillera-mongo-schema.js lo incluye", "action": "Añadir 'cancelled' a préstamos y solicitudes de retiro en AGENTS.md" },
+    { "id": 6, "title": "Diagrama ER desincronizado del esquema", "severity": "media", "where": "natillera-mongo-schema-diagram.md (LOAN_INSTALLMENTS sin principal_paid_minor ni interest_paid_minor; estados sin 'cancelled' ni 'partially_paid') frente a natillera-mongo-schema.js", "action": "Sincronizar el diagrama en el mismo cambio que el esquema" },
+    { "id": 7, "title": "Matriz de permisos incompleta", "severity": "media", "where": "requerimientos-natillera.md (Matriz inicial de permisos)", "action": "Ampliar módulos: aportes, retiros, transferencias, natilleras, cuentas, prendas, evidencias, notificaciones" },
+    { "id": 8, "title": "Sin estrategia de pruebas ni CI de producto", "severity": "media", "where": "AD-10", "action": "Definir CI (flutter test, pruebas Go, cdk synth) y entrega Android" },
+    { "id": 9, "title": "Entorno de compilación de la app incompleto", "severity": "media", "where": "PC de desarrollo: sin JDK (java ausente), sin ANDROID_HOME, Flutter SDK sin verificar", "action": "Instalar JDK 17 y Flutter; configurar ANDROID_HOME y ejecutar flutter doctor" },
+    { "id": 10, "title": "Duplicado desactualizado del informe en documentation/", "severity": "baja", "where": "documentation/estado-proyecto.md, .json y .html", "action": "Eliminar el duplicado; records/ es la ubicación del informe" },
+    { "id": 11, "title": "openspec/config.yaml sin contexto del proyecto", "severity": "baja", "where": "openspec/config.yaml", "action": "Añadir restricciones del proyecto (COP en centavos, Lambdas Go, CDK TS, app Flutter)" }
+  ],
+  "nextSteps": [
+    "Preparar el entorno de la app (JDK 17, Flutter SDK, ANDROID_HOME, flutter doctor) y hacer la PoC de Flutter (login, push y evidencias) sobre el moto g06",
+    "Cerrar con el negocio las 10 decisiones abiertas de documentation/requerimientos/requerimientos-natillera.md y aprobar el documento",
+    "Decidir el mecanismo del primer administrador y resolver AD-02, AD-07 y AD-10",
+    "Corregir AGENTS.md (estado cancelled) y sincronizar natillera-mongo-schema-diagram.md con el esquema",
+    "Derivar HU y MVP del Release 1 y luego, por cada HU, /opsx-propose → /opsx-apply; después /estado-proyecto"
+  ],
+  "history": [
+    { "date": "2026-12-06", "summary": "Se retiró el marco de trabajo OneClick: se eliminaron las rutas de su árbol canónico (02, 05, 07, 08, 11, 12), el bloque de observabilidad de AGENTS.md y las referencias a sus skills; las fuentes quedan en documentation/requerimientos/, arquitectura/ y diagramas/. AD-04 cambia de Angular Native (Expo) a Flutter. Se verificó por adb el dispositivo de pruebas (moto g06, Android 15, API 35, arm64-v8a). Se cerró la brecha de rutas a records/ y se añadió la del entorno de compilación." },
+    { "date": "2026-12-05", "summary": "Regeneración. Se verificó en disco que records/ no existía (se creó como salida) y que documentation/ solo contiene 4 Markdown: las carpetas canónicas 02, 05, 07, 08, 11 y 12 no existen. Se corrigió el conteo de AD (9 aceptadas, 2 propuestas, 1 parcial). Se añadieron brechas de vocabulario de estados, diagrama ER desincronizado y rutas de AGENTS.md. OpenSpec sigue en 0 cambios y 0 specs." },
+    { "date": "2026-12-02", "summary": "Se regeneró el estado usando documentation/ como fuente principal y records/ como respaldo legado; se incorporaron las rutas migradas en AGENTS.md y los skills." },
+    { "date": "2026-12-02", "summary": "Se incorporó documentation/ con 94 archivos Markdown y 69 plantillas pendientes." },
+    { "date": "2026-12-02", "summary": "Se añadió la salida HTML y los datos JSON." },
+    { "date": "2026-12-02", "summary": "Primera generación del informe." }
+  ]
+}

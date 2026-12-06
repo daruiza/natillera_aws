@@ -11,7 +11,7 @@ Estados: **Aceptada** (decidida), **Propuesta** (recomendación pendiente de con
 | AD-01 | AWS serverless en `us-east-1`, un solo ambiente | Aceptada |
 | AD-02 | Backend con Lambdas en Go, una Lambda por módulo | Propuesta |
 | AD-03 | API con API Gateway HTTP API (REST/JSON) | Aceptada |
-| AD-04 | App móvil Android con Angular Native (Expo) | Aceptada |
+| AD-04 | App móvil Android con Flutter | Aceptada |
 | AD-05 | Autenticación con Amazon Cognito y Google como proveedor federado | Aceptada |
 | AD-06 | Base de datos MongoDB Atlas | Aceptada |
 | AD-07 | Evidencias en S3 privado con URLs prefirmadas | Propuesta |
@@ -46,16 +46,21 @@ Estados: **Aceptada** (decidida), **Propuesta** (recomendación pendiente de con
 - **Motivo:** HTTP API es más barato y simple que REST API y cubre lo que se necesita.
 - **Límites a considerar:** API Gateway limita la carga a 10 MB y Lambda a 6 MB por solicitud síncrona, por lo que los archivos no pasan por la API (AD-07).
 
-## AD-04: App móvil con Angular Native
+## AD-04: App móvil con Flutter
 
-- **Decisión:** la app es móvil, solo Android en esta fase, construida con [Angular Native](https://ng-native.com/). Angular Native renderiza componentes Angular como vistas nativas reales (sin *web view*) sobre Expo, con Angular Router, signals y CSS/Tailwind.
-- **Riesgo principal:** la tecnología está en **alfa**. Pueden cambiar las APIs, faltar paquetes o aparecer errores sin solución documentada.
+- **Decisión:** la app es móvil, solo Android en esta fase, construida con [Flutter](https://flutter.dev/) (lenguaje Dart) en `frontend/`. Reemplaza la decisión anterior de usar Angular Native sobre Expo.
+- **Motivo del cambio:** Angular Native estaba en **alfa** (APIs inestables, paquetes faltantes y errores sin solución documentada). Flutter es estable, tiene compilación local nativa sin depender de servicios externos y cuenta con paquetes mantenidos para las capacidades críticas de la app.
+- **Capacidades críticas y paquetes candidatos (a confirmar en la prueba de concepto):**
+  - Inicio de sesión con Cognito/Google por *Hosted UI* y PKCE (AD-05): `flutter_appauth` o `amplify_flutter`.
+  - Almacenamiento seguro de tokens: `flutter_secure_storage`.
+  - Notificaciones push con FCM (AD-08): `firebase_core` y `firebase_messaging`.
+  - Carga de evidencias a S3 con URLs prefirmadas (AD-07): `http` o `dio`, con `file_picker` o `image_picker`.
 - **Mitigaciones:**
-  - Fijar las versiones exactas de Angular Native, Angular y Expo.
-  - Validar al inicio, con una prueba de concepto, el inicio de sesión con Cognito/Google, las notificaciones push y la carga de archivos antes de construir el resto de la app.
-  - Mantener la lógica de negocio y los servicios HTTP separados de la capa de vistas para poder cambiar de tecnología de interfaz (por ejemplo, Ionic/Capacitor con Angular) si el riesgo se materializa.
-- **iOS:** queda fuera de alcance por ahora, aunque la tecnología lo soporta.
-- **A verificar:** si las notificaciones push y el inicio de sesión funcionan en una compilación de desarrollo local (*development build*, `expo run:android`) en lugar de Expo Go; no se usará EAS (AD-10).
+  - Fijar las versiones de Flutter y de los paquetes (`pubspec.lock` versionado).
+  - Validar al inicio, con una prueba de concepto, el inicio de sesión, las notificaciones push y la carga de archivos antes de construir el resto de la app.
+  - Mantener la lógica de negocio y los servicios HTTP separados de los *widgets*.
+- **Dispositivo de pruebas:** Motorola moto g06, Android 15 (API 35), solo `arm64-v8a`, 3,6 GB de RAM; verificado por `adb` el 2026-12-06. Cumple el SDK mínimo de Flutter y de Firebase.
+- **iOS:** queda fuera de alcance por ahora, aunque Flutter lo soporta.
 
 ## AD-05: Autenticación con Amazon Cognito y Google
 
@@ -96,9 +101,9 @@ Implementa RF-09 y RF-12.
 ## AD-09: Infraestructura como código con AWS CDK
 
 - **Decisión:** toda la infraestructura (API Gateway, Lambdas, Cognito, S3, EventBridge Scheduler, SNS y permisos) se define con AWS CDK.
-- **Lenguaje:** el CDK se escribe en TypeScript, por ser el lenguaje con más documentación, ejemplos y soporte de la comunidad, lo que facilita el aprendizaje, y por coincidir con el lenguaje de la app móvil. Se descartó Go para el CDK porque Node.js es necesario de todas formas y la API de Go es más verbosa y menos documentada.
+- **Lenguaje:** el CDK se escribe en TypeScript, por ser el lenguaje con más documentación, ejemplos y soporte de la comunidad, lo que facilita el aprendizaje. Se descartó Go para el CDK porque Node.js es necesario de todas formas y la API de Go es más verbosa y menos documentada.
 - **Consecuencias:**
-  - El repositorio usa Go (Lambdas) y TypeScript (infraestructura y app móvil). Node.js es necesario para el CLI de CDK (`cdk`) y para `cdklocal` (AD-11).
+  - El repositorio usa Go (Lambdas), TypeScript (infraestructura) y Dart (app móvil, AD-04). Node.js es necesario para el CLI de CDK (`cdk`) y para `cdklocal` (AD-11).
   - Los binarios de las Lambdas en Go se compilan antes del `synth` (`GOOS=linux GOARCH=arm64`, ejecutable `bootstrap`) y se empaquetan como *asset* en el runtime `provided.al2023`. `NodejsFunction` no aplica; se usa `lambda.Function` con `Code.fromAsset` sobre el binario compilado, sin el módulo alfa `aws-lambda-go-alpha`.
   - No se reutilizan tipos entre las Lambdas y el CDK; los nombres de recursos se pasan a las Lambdas como variables de entorno.
 
@@ -106,12 +111,12 @@ Implementa RF-09 y RF-12.
 
 - **Decisión:** habrá integración y despliegue continuos para el backend y la infraestructura. La app Android **no** se compila en CI: se compila de forma local.
 - **Propuesta (backend e infraestructura):** GitHub Actions con autenticación hacia AWS mediante OIDC (sin claves de larga duración). En cada *pull request*: pruebas y análisis de Go, y `cdk synth`. Al fusionar a `main`: despliegue al único ambiente, idealmente con una aprobación manual por tratarse de datos financieros.
-- **App Android (decidido): compilación local.** La app se construye en la máquina del desarrollador con el flujo de compilación nativa de Expo (`expo prebuild` / `expo run:android`) y las herramientas de Android (Android SDK y Gradle). No se usa EAS Build, lo que evita su costo y dependencia externa.
+- **App Android (decidido): compilación local.** La app se construye en la máquina del desarrollador con Flutter (`flutter run` en desarrollo y `flutter build apk` para entregas), el Android SDK y Gradle. No se usan servicios de compilación en la nube, lo que evita su costo y dependencia externa.
 - **Consecuencias:**
-  - Cada desarrollador que compile necesita instalar el Android SDK, un JDK compatible y Node.js.
+  - Cada desarrollador que compile necesita instalar el Flutter SDK, el Android SDK y un JDK compatible (Node.js solo para la infraestructura).
   - La clave de firma (*keystore*) de la app no se versiona en el repositorio; se guarda fuera de él en un lugar seguro y con copia de respaldo, porque perderla impide publicar actualizaciones de la misma app.
   - Las compilaciones no son reproducibles en CI; la versión y el número de compilación se registran manualmente al generar cada entrega.
-  - En CI solo podrían ejecutarse las pruebas de componentes de la app (en Node, sin simulador), sin generar el APK.
+  - En CI solo podrían ejecutarse `flutter analyze` y las pruebas unitarias y de *widgets* (`flutter test`, sin emulador), sin generar el APK.
 - **Pendiente:** cómo se entrega la app a los usuarios (instalación directa del APK o publicación en Google Play) y la estrategia de versiones.
 
 ## AD-11: Desarrollo en dos fases: AWS real para la autenticación y LocalStack después

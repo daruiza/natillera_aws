@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estado del proyecto</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .sub { font-size: 0.85rem; color: #64748b; }
+    .hint { font-size: 0.75rem; color: #94a3b8; }
+    .summary { background: white; border: 1px solid #e2e8f0; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+    .stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .stat { padding: 0.75rem 1rem; border-radius: 8px; background: white; border: 1px solid #e2e8f0; min-width: 120px; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; }
+    .stat-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; }
+    .tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .tab { padding: 0.75rem 1.25rem; cursor: pointer; font-size: 0.875rem; color: #64748b; border-bottom: 2px solid transparent; }
+    .tab:hover { color: #1e293b; }
+    .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; font-weight: 500; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .controls { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    input, select { padding: 0.5rem 1rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; background: white; }
+    input { flex: 1; min-width: 200px; }
+    .table-wrapper { background: white; border-radius: 8px; border: 1px solid #e2e8f0; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f8fafc; padding: 0.75rem 1rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.875rem; vertical-align: top; }
+    tbody tr { cursor: pointer; transition: background 0.15s; }
+    tbody tr:hover { background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+    .badge-pending { background: #f1f5f9; color: #64748b; }
+    .badge-in_progress { background: #dbeafe; color: #2563eb; }
+    .badge-done { background: #dcfce7; color: #16a34a; }
+    .badge-blocked { background: #fee2e2; color: #dc2626; }
+    .badge-alta { background: #fee2e2; color: #dc2626; }
+    .badge-media { background: #fef3c7; color: #d97706; }
+    .badge-baja { background: #dcfce7; color: #16a34a; }
+    .badge-Aceptada { background: #dcfce7; color: #16a34a; }
+    .badge-Propuesta { background: #fef3c7; color: #d97706; }
+    .badge-Parcial { background: #dbeafe; color: #2563eb; }
+    .badge-Pendiente { background: #fee2e2; color: #dc2626; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .card { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.25rem; }
+    .card-title { font-weight: 600; margin-bottom: 0.4rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+    .card-meta { font-size: 0.8rem; color: #64748b; margin-top: 0.5rem; }
+    .bar { height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 0.5rem; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .progress { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .progress .bar { flex: 1; height: 22px; margin: 0; border-radius: 12px; }
+    .progress-text { font-size: 1.25rem; font-weight: 700; color: #16a34a; min-width: 60px; text-align: right; }
+    .list { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 1.25rem; }
+    .list li { list-style: none; padding: 0.6rem 0; border-bottom: 1px solid #f1f5f9; font-size: 0.875rem; }
+    .list li:last-child { border-bottom: none; }
+    ol.list li { list-style: decimal inside; }
+    .section-title { font-size: 0.8rem; text-transform: uppercase; color: #64748b; font-weight: 600; margin: 1.5rem 0 0.75rem; letter-spacing: 0.05em; }
+    .note { background: #fff7ed; border-left: 3px solid #fb923c; padding: 0.6rem 0.9rem; font-size: 0.85rem; color: #7c2d12; border-radius: 4px; margin-top: 1rem; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: #e2e8f0; }
+    .tl-item { position: relative; margin-bottom: 1rem; padding: 0.9rem 1.25rem; background: white; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .tl-item::before { content: ''; position: absolute; left: -1.65rem; top: 1.1rem; width: 12px; height: 12px; border-radius: 50%; background: #16a34a; border: 2px solid white; box-shadow: 0 0 0 2px #dcfce7; }
+    .tl-date { font-size: 0.75rem; color: #94a3b8; }
+    .empty { text-align: center; padding: 2rem; color: #64748b; }
+    .mono { font-family: monospace; font-size: 0.8rem; color: #475569; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 100; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: white; border-radius: 12px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; }
+    .modal-header h2 { font-size: 1.125rem; font-weight: 600; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; }
+    .modal-body { padding: 1.5rem; }
+    .modal-section { margin-bottom: 1rem; }
+    .modal-section h3 { font-size: 0.75rem; text-transform: uppercase; color: #64748b; margin-bottom: 0.3rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="title"></h1>
+        <div class="sub" id="phase"></div>
+      </div>
+      <div class="hint" id="generated"></div>
+    </header>
+    <div class="summary" id="summary"></div>
+    <div class="stats" id="stats"></div>
+    <div class="tabs">
+      <div class="tab active" data-tab="fronts">Frentes</div>
+      <div class="tab" data-tab="reqs">Requisitos</div>
+      <div class="tab" data-tab="release">Releases</div>
+      <div class="tab" data-tab="ad">Arquitectura</div>
+      <div class="tab" data-tab="gaps">Brechas</div>
+      <div class="tab" data-tab="next">Próximos pasos</div>
+      <div class="tab" data-tab="history">Historial</div>
+    </div>
+
+    <div class="tab-content active" id="tab-fronts">
+      <div class="progress"><div style="font-size:0.875rem;color:#64748b"><strong>Avance global</strong><br>promedio de frentes</div><div class="bar"><div class="bar-fill" id="global-bar"></div></div><div class="progress-text" id="global-text"></div></div>
+      <div class="cards" id="fronts"></div>
+    </div>
+
+    <div class="tab-content" id="tab-reqs">
+      <div class="controls">
+        <input id="req-search" placeholder="Buscar requisito...">
+        <select id="req-filter"><option value="">Todos</option><option value="blocked">Con decisión abierta</option><option value="ok">Definidos</option></select>
+      </div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>RF</th><th>Título</th><th>Release</th><th>HU</th><th>Spec</th><th>Código</th><th>Pruebas</th><th>Estado</th></tr></thead>
+        <tbody id="reqs"></tbody>
+      </table><div class="empty" id="reqs-empty" style="display:none">Sin resultados</div></div>
+      <div class="hint" style="margin-top:0.5rem">Doble clic en una fila para ver el detalle</div>
+    </div>
+
+    <div class="tab-content" id="tab-release">
+      <div class="cards" id="releases"></div>
+      <div class="note" id="release-pending"></div>
+    </div>
+
+    <div class="tab-content" id="tab-ad">
+      <div class="controls">
+        <select id="ad-filter"><option value="">Todos los estados</option><option>Aceptada</option><option>Propuesta</option><option>Parcial</option><option>Pendiente</option></select>
+      </div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>AD</th><th>Decisión</th><th>Estado</th><th>Acción pendiente</th></tr></thead>
+        <tbody id="ads"></tbody>
+      </table></div>
+      <div class="section-title">Decisiones de negocio abiertas</div>
+      <ol class="list" id="questions"></ol>
+    </div>
+
+    <div class="tab-content" id="tab-gaps">
+      <div class="controls">
+        <select id="gap-filter"><option value="">Todas las severidades</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select>
+      </div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>#</th><th>Brecha</th><th>Severidad</th><th>Dónde</th><th>Qué hacer</th></tr></thead>
+        <tbody id="gaps"></tbody>
+      </table></div>
+    </div>
+
+    <div class="tab-content" id="tab-next">
+      <ol class="list" id="next"></ol>
+    </div>
+
+    <div class="tab-content" id="tab-history">
+      <div class="timeline" id="history"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header"><h2 id="modal-title"></h2><button class="modal-close" id="modal-close">&times;</button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    var data = /*__DATA__*/{};
+
+    var SL = { pending: 'Pendiente', in_progress: 'En progreso', done: 'Completado', blocked: 'Bloqueado' };
+    function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function $(id) { return document.getElementById(id); }
+    function cell(v) { return v === 'Pendiente' ? '<span class="badge badge-pending">Pendiente</span>' : esc(v); }
+
+    function renderHeader() {
+      document.title = 'Estado del proyecto - ' + data.project;
+      $('title').textContent = 'Estado del proyecto ' + data.project;
+      $('phase').textContent = data.phase;
+      $('generated').textContent = 'Generado el ' + data.generatedAt + ' · regenerar con /estado-proyecto';
+      $('summary').textContent = data.summary;
+      var reqs = data.requirements, gaps = data.gaps, ads = data.decisions;
+      var stat = function(v, l, c) { return '<div class="stat"><div class="stat-value" style="color:' + (c || '#1e293b') + '">' + v + '</div><div class="stat-label">' + l + '</div></div>'; };
+      $('stats').innerHTML =
+        stat(reqs.length, 'Requisitos') +
+        stat(reqs.filter(function(r) { return r.blocked; }).length, 'RF con decisión abierta', '#d97706') +
+        stat(reqs.filter(function(r) { return r.hu !== 'Pendiente'; }).length, 'RF con HU', '#2563eb') +
+        stat(ads.filter(function(a) { return a.status === 'Aceptada'; }).length + '/' + ads.length, 'AD aceptadas', '#16a34a') +
+        stat(data.openQuestions.length, 'Decisiones de negocio abiertas', '#d97706') +
+        stat(gaps.filter(function(g) { return g.severity === 'alta'; }).length, 'Brechas altas', '#dc2626') +
+        stat(gaps.length, 'Brechas totales');
+    }
+
+    function renderFronts() {
+      var avg = Math.round(data.fronts.reduce(function(s, f) { return s + f.progress; }, 0) / data.fronts.length);
+      $('global-bar').style.width = avg + '%';
+      $('global-text').textContent = avg + '%';
+      $('fronts').innerHTML = data.fronts.map(function(f) {
+        return '<div class="card"><div class="card-title"><span>' + esc(f.name) + '</span><span class="badge badge-' + f.status + '">' + SL[f.status] + '</span></div>' +
+          '<div class="bar"><div class="bar-fill" style="width:' + f.progress + '%"></div></div>' +
+          '<div class="card-meta">' + f.progress + '% · <span class="mono">' + esc(f.evidence) + '</span></div>' +
+          '<div class="card-meta"><strong>Siguiente:</strong> ' + esc(f.next) + '</div></div>';
+      }).join('');
+    }
+
+    function renderReqs() {
+      var s = $('req-search').value.toLowerCase(), fl = $('req-filter').value;
+      var rows = data.requirements.filter(function(r) {
+        if (fl === 'blocked' && !r.blocked) return false;
+        if (fl === 'ok' && r.blocked) return false;
+        return !s || (r.id + ' ' + r.title + ' ' + r.status).toLowerCase().indexOf(s) >= 0;
+      });
+      $('reqs-empty').style.display = rows.length ? 'none' : 'block';
+      $('reqs').innerHTML = rows.map(function(r) {
+        return '<tr data-id="' + r.id + '"><td><strong>' + r.id + '</strong></td><td>' + esc(r.title) + '</td><td>' + esc(r.release) + '</td>' +
+          '<td>' + cell(r.hu) + '</td><td>' + cell(r.spec) + '</td><td>' + cell(r.code) + '</td><td>' + cell(r.tests) + '</td>' +
+          '<td><span class="badge ' + (r.blocked ? 'badge-media' : 'badge-done') + '">' + esc(r.status) + '</span></td></tr>';
+      }).join('');
+      $('reqs').querySelectorAll('tr').forEach(function(tr) {
+        tr.addEventListener('dblclick', function() { showReq(tr.dataset.id); });
+      });
+    }
+
+    function showReq(id) {
+      var r = data.requirements.find(function(x) { return x.id === id; });
+      $('modal-title').textContent = r.id + ' · ' + r.title;
+      var sec = function(t, v) { return '<div class="modal-section"><h3>' + t + '</h3><p>' + v + '</p></div>'; };
+      $('modal-body').innerHTML = sec('Release', esc(r.release)) + sec('Estado', esc(r.status)) +
+        sec('Historia de usuario', cell(r.hu)) + sec('Spec OpenSpec', cell(r.spec)) + sec('Código', cell(r.code)) + sec('Pruebas', cell(r.tests)) +
+        sec('Fuente', '<span class="mono">documentation/requerimientos/requerimientos-natillera.md</span><br><span class="mono">documentation/requerimientos/glosario.md</span>');
+      $('modal').classList.add('active');
+    }
+
+    function renderRelease() {
+      $('releases').innerHTML = data.releases.map(function(r) {
+        return '<div class="card"><div class="card-title"><span>' + esc(r.name) + '</span><span class="badge badge-' + r.status + '">' + SL[r.status] + '</span></div><div class="card-meta">' + esc(r.scope) + '</div></div>';
+      }).join('');
+      $('release-pending').textContent = data.releasePending;
+    }
+
+    function renderAds() {
+      var fl = $('ad-filter').value;
+      $('ads').innerHTML = data.decisions.filter(function(a) { return !fl || a.status === fl; }).map(function(a) {
+        return '<tr><td><strong>' + a.id + '</strong></td><td>' + esc(a.title) + '</td><td><span class="badge badge-' + a.status + '">' + a.status + '</span></td><td>' + (esc(a.action) || '—') + '</td></tr>';
+      }).join('');
+      $('questions').innerHTML = data.openQuestions.map(function(q) { return '<li>' + esc(q) + '</li>'; }).join('');
+    }
+
+    function renderGaps() {
+      var fl = $('gap-filter').value;
+      $('gaps').innerHTML = data.gaps.filter(function(g) { return !fl || g.severity === fl; }).map(function(g) {
+        return '<tr><td>' + g.id + '</td><td>' + esc(g.title) + '</td><td><span class="badge badge-' + g.severity + '">' + g.severity + '</span></td><td class="mono">' + esc(g.where) + '</td><td>' + esc(g.action) + '</td></tr>';
+      }).join('');
+    }
+
+    function renderNext() {
+      $('next').innerHTML = data.nextSteps.map(function(s) { return '<li>' + esc(s) + '</li>'; }).join('');
+      $('history').innerHTML = data.history.map(function(h) {
+        return '<div class="tl-item"><div class="tl-date">' + esc(h.date) + '</div><div>' + esc(h.summary) + '</div></div>';
+      }).join('');
+    }
+
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.addEventListener('click', function() {
+        document.querySelectorAll('.tab, .tab-content').forEach(function(x) { x.classList.remove('active'); });
+        t.classList.add('active');
+        $('tab-' + t.dataset.tab).classList.add('active');
+      });
+    });
+    $('req-search').addEventListener('input', renderReqs);
+    $('req-filter').addEventListener('change', renderReqs);
+    $('ad-filter').addEventListener('change', renderAds);
+    $('gap-filter').addEventListener('change', renderGaps);
+    $('modal-close').addEventListener('click', function() { $('modal').classList.remove('active'); });
+    $('modal').addEventListener('click', function(e) { if (e.target === e.currentTarget) e.target.classList.remove('active'); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') $('modal').classList.remove('active'); });
+
+    renderHeader(); renderFronts(); renderReqs(); renderRelease(); renderAds(); renderGaps(); renderNext();
+  </script>
+</body>
+</html>

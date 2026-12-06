@@ -1,11 +1,15 @@
 # Instrucciones de Copilot
 
+> Antes de trabajar, lee `records/estado-proyecto.md` (estado y brechas del proyecto) y `AGENTS.md`. Para regenerar el informe usa `/estado-proyecto` o la skill `estado-proyecto`.
+> Las referencias funcionales, arquitectónicas y de datos están en `documentation/`. `records/` solo contiene el informe de estado generado.
+
 ## Estado del repositorio
 
 Fase previa a la implementación. `backend/` y `frontend/` están vacíos; aún no hay comandos de build, test ni lint. El contenido real es:
 
-- `documentation/requerimientos/requerimientos-natillera.md`: requisitos (alcance, releases, RF-01..RF-14, matriz de permisos, criterios de aceptación). **Fuente de verdad del comportamiento.**
-- `documentation/diagramas/natillera-mongo-schema.js` y `natillera-mongo-schema-diagram.md`: esquema MongoDB y diagrama ER. Mantener ambos sincronizados al cambiar el esquema.
+- `documentation/requerimientos/requerimientos-natillera.md` y `documentation/requerimientos/glosario.md`: alcance, requisitos (RF-01..RF-17), permisos y criterios.
+- `documentation/arquitectura/decisiones-arquitectonicas.md`: arquitectura y decisiones técnicas (AD-01..AD-12). La app Android se construye con Flutter (AD-04).
+- `documentation/diagramas/natillera-mongo-schema.js` y `documentation/diagramas/natillera-mongo-schema-diagram.md`: esquema MongoDB y diagrama ER. Mantener ambos sincronizados al cambiar el esquema.
 - `openspec/`: flujo spec-driven (`openspec/config.yaml`, `schema: spec-driven`). Los cambios van en `openspec/changes/` y las specs principales en `openspec/specs/`.
 
 Los prompts/skills de OpenSpec (`/opsx-propose`, `/opsx-apply`, `/opsx-explore`, `/opsx-archive`, `/opsx-sync`, `/opsx-update`) están replicados en `.github/`, `.kiro/` y `.opencode/`; la CLI es `@fission-ai/openspec` (`openspec --version`). Preferir proponer funcionalidades mediante este flujo. La documentación se escribe en español.

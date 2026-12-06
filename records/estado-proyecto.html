@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estado del proyecto</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .sub { font-size: 0.85rem; color: #64748b; }
+    .hint { font-size: 0.75rem; color: #94a3b8; }
+    .summary { background: white; border: 1px solid #e2e8f0; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+    .stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .stat { padding: 0.75rem 1rem; border-radius: 8px; background: white; border: 1px solid #e2e8f0; min-width: 120px; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; }
+    .stat-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; }
+    .tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .tab { padding: 0.75rem 1.25rem; cursor: pointer; font-size: 0.875rem; color: #64748b; border-bottom: 2px solid transparent; }
+    .tab:hover { color: #1e293b; }
+    .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; font-weight: 500; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .controls { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    input, select { padding: 0.5rem 1rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; background: white; }
+    input { flex: 1; min-width: 200px; }
+    .table-wrapper { background: white; border-radius: 8px; border: 1px solid #e2e8f0; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f8fafc; padding: 0.75rem 1rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.875rem; vertical-align: top; }
+    tbody tr { cursor: pointer; transition: background 0.15s; }
+    tbody tr:hover { background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+    .badge-pending { background: #f1f5f9; color: #64748b; }
+    .badge-in_progress { background: #dbeafe; color: #2563eb; }
+    .badge-done { background: #dcfce7; color: #16a34a; }
+    .badge-blocked { background: #fee2e2; color: #dc2626; }
+    .badge-alta { background: #fee2e2; color: #dc2626; }
+    .badge-media { background: #fef3c7; color: #d97706; }
+    .badge-baja { background: #dcfce7; color: #16a34a; }
+    .badge-Aceptada { background: #dcfce7; color: #16a34a; }
+    .badge-Propuesta { background: #fef3c7; color: #d97706; }
+    .badge-Parcial { background: #dbeafe; color: #2563eb; }
+    .badge-Pendiente { background: #fee2e2; color: #dc2626; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .card { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.25rem; }
+    .card-title { font-weight: 600; margin-bottom: 0.4rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+    .card-meta { font-size: 0.8rem; color: #64748b; margin-top: 0.5rem; }
+    .bar { height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 0.5rem; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .progress { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .progress .bar { flex: 1; height: 22px; margin: 0; border-radius: 12px; }
+    .progress-text { font-size: 1.25rem; font-weight: 700; color: #16a34a; min-width: 60px; text-align: right; }
+    .list { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 1.25rem; }
+    .list li { list-style: none; padding: 0.6rem 0; border-bottom: 1px solid #f1f5f9; font-size: 0.875rem; }
+    .list li:last-child { border-bottom: none; }
+    ol.list li { list-style: decimal inside; }
+    .section-title { font-size: 0.8rem; text-transform: uppercase; color: #64748b; font-weight: 600; margin: 1.5rem 0 0.75rem; letter-spacing: 0.05em; }
+    .note { background: #fff7ed; border-left: 3px solid #fb923c; padding: 0.6rem 0.9rem; font-size: 0.85rem; color: #7c2d12; border-radius: 4px; margin-top: 1rem; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: #e2e8f0; }
+    .tl-item { position: relative; margin-bottom: 1rem; padding: 0.9rem 1.25rem; background: white; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .tl-item::before { content: ''; position: absolute; left: -1.65rem; top: 1.1rem; width: 12px; height: 12px; border-radius: 50%; background: #16a34a; border: 2px solid white; box-shadow: 0 0 0 2px #dcfce7; }
+    .tl-date { font-size: 0.75rem; color: #94a3b8; }
+    .empty { text-align: center; padding: 2rem; color: #64748b; }
+    .mono { font-family: monospace; font-size: 0.8rem; color: #475569; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 100; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: white; border-radius: 12px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; }
+    .modal-header h2 { font-size: 1.125rem; font-weight: 600; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; }
+    .modal-body { padding: 1.5rem; }
+    .modal-section { margin-bottom: 1rem; }
+    .modal-section h3 { font-size: 0.75rem; text-transform: uppercase; color: #64748b; margin-bottom: 0.3rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="title"></h1>
+        <div class="sub" id="phase"></div>
+      </div>
+      <div class="hint" id="generated"></div>
+    </header>
+    <div class="summary" id="summary"></div>
+    <div class="stats" id="stats"></div>
+    <div class="tabs">
+      <div class="tab active" data-tab="fronts">Frentes</div>
+      <div class="tab" data-tab="reqs">Requisitos</div>
+      <div class="tab" data-tab="release">Releases</div>
+      <div class="tab" data-tab="ad">Arquitectura</div>
+      <div class="tab" data-tab="gaps">Brechas</div>
+      <div class="tab" data-tab="next">Próximos pasos</div>
+      <div class="tab" data-tab="history">Historial</div>
+    </div>
+
+    <div class="tab-content active" id="tab-fronts">
+      <div class="progress"><div style="font-size:0.875rem;color:#64748b"><strong>Avance global</strong><br>promedio de frentes</div><div class="bar"><div class="bar-fill" id="global-bar"></div></div><div class="progress-text" id="global-text"></div></div>
+      <div class="cards" id="fronts"></div>
+    </div>
+
+    <div class="tab-content" id="tab-reqs">
+      <div class="controls">
+        <input id="req-search" placeholder="Buscar requisito...">
+        <select id="req-filter"><option value="">Todos</option><option value="blocked">Con decisión abierta</option><option value="ok">Definidos</option></select>
+      </div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>RF</th><th>Título</th><th>Release</th><th>HU</th><th>Spec</th><th>Código</th><th>Pruebas</th><th>Estado</th></tr></thead>
+        <tbody id="reqs"></tbody>
+      </table><div class="empty" id="reqs-empty" style="display:none">Sin resultados</div></div>
+      <div class="hint" style="margin-top:0.5rem">Doble clic en una fila para ver el detalle</div>
+    </div>
+
+    <div class="tab-content" id="tab-release">
+      <div class="cards" id="releases"></div>
+      <div class="note" id="release-pending"></div>
+    </div>
+
+    <div class="tab-content" id="tab-ad">
+      <div class="controls">
+        <select id="ad-filter"><option value="">Todos los estados</option><option>Aceptada</option><option>Propuesta</option><option>Parcial</option><option>Pendiente</option></select>
+      </div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>AD</th><th>Decisión</th><th>Estado</th><th>Acción pendiente</th></tr></thead>
+        <tbody id="ads"></tbody>
+      </table></div>
+      <div class="section-title">Decisiones de negocio abiertas</div>
+      <ol class="list" id="questions"></ol>
+    </div>
+
+    <div class="tab-content" id="tab-gaps">
+      <div class="controls">
+        <select id="gap-filter"><option value="">Todas las severidades</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select>
+      </div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>#</th><th>Brecha</th><th>Severidad</th><th>Dónde</th><th>Qué hacer</th></tr></thead>
+        <tbody id="gaps"></tbody>
+      </table></div>
+    </div>
+
+    <div class="tab-content" id="tab-next">
+      <ol class="list" id="next"></ol>
+    </div>
+
+    <div class="tab-content" id="tab-history">
+      <div class="timeline" id="history"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header"><h2 id="modal-title"></h2><button class="modal-close" id="modal-close">&times;</button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    var data = {"project":"Natillera","generatedAt":"2026-12-06","phase":"Levantamiento de requisitos y arquitectura (previa a la implementación)","summary":"documentation/ contiene los requisitos, el glosario, las decisiones de arquitectura y el esquema MongoDB. Requisitos (borrador, 10 decisiones abiertas), arquitectura (9 aceptadas, 2 propuestas, 1 parcial; AD-04 pasa a Flutter) y esquema existen. Dispositivo de pruebas verificado (moto g06, Android 15). No hay HU, plan de release, specs OpenSpec, código ni pruebas.","fronts":[{"name":"Requisitos","progress":65,"status":"in_progress","evidence":"documentation/requerimientos/requerimientos-natillera.md (borrador, RF-01..RF-17, 10 decisiones pendientes) y glosario.md","next":"Cerrar las decisiones de negocio y aprobar el documento"},{"name":"Arquitectura","progress":65,"status":"in_progress","evidence":"documentation/arquitectura/decisiones-arquitectonicas.md (AD-01..AD-12: 9 Aceptadas, 2 Propuestas, 1 Parcial; AD-04 actualizada a Flutter)","next":"Resolver AD-02, AD-07 y AD-10; PoC de Flutter"},{"name":"Modelo de datos","progress":70,"status":"in_progress","evidence":"documentation/diagramas/natillera-mongo-schema.js (validadores e índices) y natillera-mongo-schema-diagram.md. El diagrama no refleja principal_paid_minor, interest_paid_minor ni los estados de loan_installments","next":"Sincronizar el diagrama ER con el esquema"},{"name":"Historias de usuario","progress":0,"status":"pending","evidence":"Sin evidencia: no hay HU ni backlog en disco","next":"Derivar HU del MVP desde RF-01..RF-17"},{"name":"Plan de release","progress":10,"status":"pending","evidence":"Solo descrito en requisitos (sección Alcance por release)","next":"Crear plan de release con HU priorizadas"},{"name":"Specs OpenSpec","progress":0,"status":"pending","evidence":"openspec list --json: 0 cambios activos; openspec list --specs --json: 0 specs; openspec/changes/archive/ vacío","next":"/opsx-propose por cada HU del MVP"},{"name":"Código","progress":0,"status":"pending","evidence":"backend/, frontend/, database/ e infraestructure/ no tienen archivos","next":"/opsx-apply tras aprobar specs"},{"name":"Pruebas y CI","progress":0,"status":"pending","evidence":"Sin pruebas. Solo .github/workflows/copilot-setup-steps.yml (instala OpenSpec, no es CI de producto)","next":"Definir estrategia de pruebas y CI con AD-10"}],"requirements":[{"id":"RF-01","title":"Natilleras múltiples","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-02","title":"Usuarios","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Falta definir el primer administrador","blocked":true},{"id":"RF-03","title":"Roles y permisos","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Matriz incompleta (faltan aportes, retiros, transferencias, natilleras, cuentas, prendas, evidencias, notificaciones)","blocked":true},{"id":"RF-04","title":"Acceso de prestatarios","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-05","title":"Membresías","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-06","title":"Cuentas internas","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-07","title":"Cuentas bancarias de la natillera","release":"R1 / R2+","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-08","title":"Cuentas externas de usuarios","release":"R1 / R2","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-09","title":"Aportes","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-10","title":"Retiros","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Decisión abierta: retiros parciales o monto mínimo","blocked":true},{"id":"RF-11","title":"Préstamos","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Decisión abierta: quién crea la solicitud (matriz asigna al admin; el miembro cancela)","blocked":true},{"id":"RF-12","title":"Cuotas y pagos","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Decisión abierta: abono extra recalcula o no el plan","blocked":true},{"id":"RF-13","title":"Listados","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Contradicción con objetivo (menciona reportes)","blocked":true},{"id":"RF-14","title":"Transferencias internas","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido en requisitos","blocked":false},{"id":"RF-15","title":"OAuth 2.0 / Google","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Definido con AD-05; depende de primer administrador","blocked":true},{"id":"RF-16","title":"Intereses por préstamo","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Decisión abierta: reparto en app o fuera","blocked":true},{"id":"RF-17","title":"Cierre de préstamos","release":"R1","hu":"Pendiente","spec":"Pendiente","code":"Pendiente","tests":"Pendiente","status":"Decisiones abiertas: devolución de prenda y reapertura","blocked":true}],"releases":[{"name":"Release 1 (MVP manual)","scope":"Registro manual de aportes, retiros, préstamos, pagos y transferencias; evidencias en S3; recordatorios; prendas; login con Google.","status":"pending"},{"name":"Releases posteriores","scope":"Bancolombia, luego Nequi, luego Bre-B y DaviPlata.","status":"pending"}],"releasePending":"Crear el plan de release en documentation/: prioridades, HU, dependencias, orden y criterios de salida.","decisions":[{"id":"AD-01","title":"AWS serverless us-east-1, un ambiente","status":"Aceptada","action":""},{"id":"AD-02","title":"Lambdas en Go, una por módulo","status":"Propuesta","action":"Confirmar organización por módulo"},{"id":"AD-03","title":"API Gateway HTTP API","status":"Aceptada","action":""},{"id":"AD-04","title":"Android con Flutter","status":"Aceptada","action":"PoC de login, push y subida de archivos"},{"id":"AD-05","title":"Cognito + Google","status":"Aceptada","action":"Resolver creación del primer administrador"},{"id":"AD-06","title":"MongoDB Atlas","status":"Aceptada","action":"Definir respaldos"},{"id":"AD-07","title":"Evidencias en S3 con URLs prefirmadas","status":"Propuesta","action":"Confirmar estrategia"},{"id":"AD-08","title":"EventBridge + SNS + push","status":"Aceptada","action":"Verificar costo y requisitos de SMS a Colombia"},{"id":"AD-09","title":"AWS CDK en TypeScript","status":"Aceptada","action":""},{"id":"AD-10","title":"CI/CD backend; app compilada localmente","status":"Parcial","action":"Detallar CI/CD y entrega del APK"},{"id":"AD-11","title":"AWS real y luego LocalStack","status":"Aceptada","action":"Confirmar cobertura de Cognito, Scheduler y SNS"},{"id":"AD-12","title":"Restricciones de costo","status":"Aceptada","action":"Estimar costo de SMS"}],"openQuestions":["¿Se devuelve la prenda si el administrador cancela un préstamo sin pago total?","¿Puede el administrador reabrir un préstamo cancelado?","¿Quién crea las solicitudes de préstamo?","¿Retiros parciales o monto mínimo de retiro?","¿Un abono extra a capital recalcula el plan de cuotas e intereses futuros?","¿La app calcula o solo registra el reparto proporcional de intereses?","¿Se pueden anular operaciones confirmadas (aportes, pagos, retiros) además de préstamos no desembolsados?","Completar la matriz de permisos","¿Cómo se crea el primer administrador?","Contradicción entre el objetivo (reportes) y RF-13 (sin reportes analíticos)"],"gaps":[{"id":1,"title":"Requisitos en borrador con 10 decisiones abiertas","severity":"alta","where":"documentation/requerimientos/requerimientos-natillera.md","action":"Cerrar decisiones con el negocio y aprobar el documento"},{"id":2,"title":"No existen historias de usuario ni backlog","severity":"alta","where":"documentation/","action":"Derivar HU por RF"},{"id":3,"title":"No existe plan formal de release o MVP priorizado","severity":"alta","where":"documentation/","action":"Crear plan con HU priorizadas"},{"id":4,"title":"Creación del primer administrador indefinida","severity":"alta","where":"RF-02, RF-15 y AD-05","action":"Decidir mecanismo (seed, script o CDK) y registrarlo en AD-05"},{"id":5,"title":"Vocabulario de estados en AGENTS.md incompleto frente al esquema","severity":"media","where":"AGENTS.md: loans y withdrawal_requests omiten 'cancelled'; esquema natillera-mongo-schema.js lo incluye","action":"Añadir 'cancelled' a préstamos y solicitudes de retiro en AGENTS.md"},{"id":6,"title":"Diagrama ER desincronizado del esquema","severity":"media","where":"natillera-mongo-schema-diagram.md (LOAN_INSTALLMENTS sin principal_paid_minor ni interest_paid_minor; estados sin 'cancelled' ni 'partially_paid') frente a natillera-mongo-schema.js","action":"Sincronizar el diagrama en el mismo cambio que el esquema"},{"id":7,"title":"Matriz de permisos incompleta","severity":"media","where":"requerimientos-natillera.md (Matriz inicial de permisos)","action":"Ampliar módulos: aportes, retiros, transferencias, natilleras, cuentas, prendas, evidencias, notificaciones"},{"id":8,"title":"Sin estrategia de pruebas ni CI de producto","severity":"media","where":"AD-10","action":"Definir CI (flutter test, pruebas Go, cdk synth) y entrega Android"},{"id":9,"title":"Entorno de compilación de la app incompleto","severity":"media","where":"PC de desarrollo: sin JDK (java ausente), sin ANDROID_HOME, Flutter SDK sin verificar","action":"Instalar JDK 17 y Flutter; configurar ANDROID_HOME y ejecutar flutter doctor"},{"id":10,"title":"Duplicado desactualizado del informe en documentation/","severity":"baja","where":"documentation/estado-proyecto.md, .json y .html","action":"Eliminar el duplicado; records/ es la ubicación del informe"},{"id":11,"title":"openspec/config.yaml sin contexto del proyecto","severity":"baja","where":"openspec/config.yaml","action":"Añadir restricciones del proyecto (COP en centavos, Lambdas Go, CDK TS, app Flutter)"}],"nextSteps":["Preparar el entorno de la app (JDK 17, Flutter SDK, ANDROID_HOME, flutter doctor) y hacer la PoC de Flutter (login, push y evidencias) sobre el moto g06","Cerrar con el negocio las 10 decisiones abiertas de documentation/requerimientos/requerimientos-natillera.md y aprobar el documento","Decidir el mecanismo del primer administrador y resolver AD-02, AD-07 y AD-10","Corregir AGENTS.md (estado cancelled) y sincronizar natillera-mongo-schema-diagram.md con el esquema","Derivar HU y MVP del Release 1 y luego, por cada HU, /opsx-propose → /opsx-apply; después /estado-proyecto"],"history":[{"date":"2026-12-06","summary":"Se retiró el marco de trabajo OneClick: se eliminaron las rutas de su árbol canónico (02, 05, 07, 08, 11, 12), el bloque de observabilidad de AGENTS.md y las referencias a sus skills; las fuentes quedan en documentation/requerimientos/, arquitectura/ y diagramas/. AD-04 cambia de Angular Native (Expo) a Flutter. Se verificó por adb el dispositivo de pruebas (moto g06, Android 15, API 35, arm64-v8a). Se cerró la brecha de rutas a records/ y se añadió la del entorno de compilación."},{"date":"2026-12-05","summary":"Regeneración. Se verificó en disco que records/ no existía (se creó como salida) y que documentation/ solo contiene 4 Markdown: las carpetas canónicas 02, 05, 07, 08, 11 y 12 no existen. Se corrigió el conteo de AD (9 aceptadas, 2 propuestas, 1 parcial). Se añadieron brechas de vocabulario de estados, diagrama ER desincronizado y rutas de AGENTS.md. OpenSpec sigue en 0 cambios y 0 specs."},{"date":"2026-12-02","summary":"Se regeneró el estado usando documentation/ como fuente principal y records/ como respaldo legado; se incorporaron las rutas migradas en AGENTS.md y los skills."},{"date":"2026-12-02","summary":"Se incorporó documentation/ con 94 archivos Markdown y 69 plantillas pendientes."},{"date":"2026-12-02","summary":"Se añadió la salida HTML y los datos JSON."},{"date":"2026-12-02","summary":"Primera generación del informe."}]};
+
+    var SL = { pending: 'Pendiente', in_progress: 'En progreso', done: 'Completado', blocked: 'Bloqueado' };
+    function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function $(id) { return document.getElementById(id); }
+    function cell(v) { return v === 'Pendiente' ? '<span class="badge badge-pending">Pendiente</span>' : esc(v); }
+
+    function renderHeader() {
+      document.title = 'Estado del proyecto - ' + data.project;
+      $('title').textContent = 'Estado del proyecto ' + data.project;
+      $('phase').textContent = data.phase;
+      $('generated').textContent = 'Generado el ' + data.generatedAt + ' · regenerar con /estado-proyecto';
+      $('summary').textContent = data.summary;
+      var reqs = data.requirements, gaps = data.gaps, ads = data.decisions;
+      var stat = function(v, l, c) { return '<div class="stat"><div class="stat-value" style="color:' + (c || '#1e293b') + '">' + v + '</div><div class="stat-label">' + l + '</div></div>'; };
+      $('stats').innerHTML =
+        stat(reqs.length, 'Requisitos') +
+        stat(reqs.filter(function(r) { return r.blocked; }).length, 'RF con decisión abierta', '#d97706') +
+        stat(reqs.filter(function(r) { return r.hu !== 'Pendiente'; }).length, 'RF con HU', '#2563eb') +
+        stat(ads.filter(function(a) { return a.status === 'Aceptada'; }).length + '/' + ads.length, 'AD aceptadas', '#16a34a') +
+        stat(data.openQuestions.length, 'Decisiones de negocio abiertas', '#d97706') +
+        stat(gaps.filter(function(g) { return g.severity === 'alta'; }).length, 'Brechas altas', '#dc2626') +
+        stat(gaps.length, 'Brechas totales');
+    }
+
+    function renderFronts() {
+      var avg = Math.round(data.fronts.reduce(function(s, f) { return s + f.progress; }, 0) / data.fronts.length);
+      $('global-bar').style.width = avg + '%';
+      $('global-text').textContent = avg + '%';
+      $('fronts').innerHTML = data.fronts.map(function(f) {
+        return '<div class="card"><div class="card-title"><span>' + esc(f.name) + '</span><span class="badge badge-' + f.status + '">' + SL[f.status] + '</span></div>' +
+          '<div class="bar"><div class="bar-fill" style="width:' + f.progress + '%"></div></div>' +
+          '<div class="card-meta">' + f.progress + '% · <span class="mono">' + esc(f.evidence) + '</span></div>' +
+          '<div class="card-meta"><strong>Siguiente:</strong> ' + esc(f.next) + '</div></div>';
+      }).join('');
+    }
+
+    function renderReqs() {
+      var s = $('req-search').value.toLowerCase(), fl = $('req-filter').value;
+      var rows = data.requirements.filter(function(r) {
+        if (fl === 'blocked' && !r.blocked) return false;
+        if (fl === 'ok' && r.blocked) return false;
+        return !s || (r.id + ' ' + r.title + ' ' + r.status).toLowerCase().indexOf(s) >= 0;
+      });
+      $('reqs-empty').style.display = rows.length ? 'none' : 'block';
+      $('reqs').innerHTML = rows.map(function(r) {
+        return '<tr data-id="' + r.id + '"><td><strong>' + r.id + '</strong></td><td>' + esc(r.title) + '</td><td>' + esc(r.release) + '</td>' +
+          '<td>' + cell(r.hu) + '</td><td>' + cell(r.spec) + '</td><td>' + cell(r.code) + '</td><td>' + cell(r.tests) + '</td>' +
+          '<td><span class="badge ' + (r.blocked ? 'badge-media' : 'badge-done') + '">' + esc(r.status) + '</span></td></tr>';
+      }).join('');
+      $('reqs').querySelectorAll('tr').forEach(function(tr) {
+        tr.addEventListener('dblclick', function() { showReq(tr.dataset.id); });
+      });
+    }
+
+    function showReq(id) {
+      var r = data.requirements.find(function(x) { return x.id === id; });
+      $('modal-title').textContent = r.id + ' · ' + r.title;
+      var sec = function(t, v) { return '<div class="modal-section"><h3>' + t + '</h3><p>' + v + '</p></div>'; };
+      $('modal-body').innerHTML = sec('Release', esc(r.release)) + sec('Estado', esc(r.status)) +
+        sec('Historia de usuario', cell(r.hu)) + sec('Spec OpenSpec', cell(r.spec)) + sec('Código', cell(r.code)) + sec('Pruebas', cell(r.tests)) +
+        sec('Fuente', '<span class="mono">documentation/requerimientos/requerimientos-natillera.md</span><br><span class="mono">documentation/requerimientos/glosario.md</span>');
+      $('modal').classList.add('active');
+    }
+
+    function renderRelease() {
+      $('releases').innerHTML = data.releases.map(function(r) {
+        return '<div class="card"><div class="card-title"><span>' + esc(r.name) + '</span><span class="badge badge-' + r.status + '">' + SL[r.status] + '</span></div><div class="card-meta">' + esc(r.scope) + '</div></div>';
+      }).join('');
+      $('release-pending').textContent = data.releasePending;
+    }
+
+    function renderAds() {
+      var fl = $('ad-filter').value;
+      $('ads').innerHTML = data.decisions.filter(function(a) { return !fl || a.status === fl; }).map(function(a) {
+        return '<tr><td><strong>' + a.id + '</strong></td><td>' + esc(a.title) + '</td><td><span class="badge badge-' + a.status + '">' + a.status + '</span></td><td>' + (esc(a.action) || '—') + '</td></tr>';
+      }).join('');
+      $('questions').innerHTML = data.openQuestions.map(function(q) { return '<li>' + esc(q) + '</li>'; }).join('');
+    }
+
+    function renderGaps() {
+      var fl = $('gap-filter').value;
+      $('gaps').innerHTML = data.gaps.filter(function(g) { return !fl || g.severity === fl; }).map(function(g) {
+        return '<tr><td>' + g.id + '</td><td>' + esc(g.title) + '</td><td><span class="badge badge-' + g.severity + '">' + g.severity + '</span></td><td class="mono">' + esc(g.where) + '</td><td>' + esc(g.action) + '</td></tr>';
+      }).join('');
+    }
+
+    function renderNext() {
+      $('next').innerHTML = data.nextSteps.map(function(s) { return '<li>' + esc(s) + '</li>'; }).join('');
+      $('history').innerHTML = data.history.map(function(h) {
+        return '<div class="tl-item"><div class="tl-date">' + esc(h.date) + '</div><div>' + esc(h.summary) + '</div></div>';
+      }).join('');
+    }
+
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.addEventListener('click', function() {
+        document.querySelectorAll('.tab, .tab-content').forEach(function(x) { x.classList.remove('active'); });
+        t.classList.add('active');
+        $('tab-' + t.dataset.tab).classList.add('active');
+      });
+    });
+    $('req-search').addEventListener('input', renderReqs);
+    $('req-filter').addEventListener('change', renderReqs);
+    $('ad-filter').addEventListener('change', renderAds);
+    $('gap-filter').addEventListener('change', renderGaps);
+    $('modal-close').addEventListener('click', function() { $('modal').classList.remove('active'); });
+    $('modal').addEventListener('click', function(e) { if (e.target === e.currentTarget) e.target.classList.remove('active'); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') $('modal').classList.remove('active'); });
+
+    renderHeader(); renderFronts(); renderReqs(); renderRelease(); renderAds(); renderGaps(); renderNext();
+  </script>
+</body>
+</html>
